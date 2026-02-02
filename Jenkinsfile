@@ -6,7 +6,7 @@ pipeline {
         stage('Checkout Code') {
             steps {
                 git branch: 'main',
-                    url: 'https://github.com/jenkins1/project.git'
+                    url: 'https://github.com/Mallika-3006/jenkins1.git'
             }
         }
 
@@ -27,10 +27,10 @@ pipeline {
         stage('Deploy Docker Container') {
             steps {
                 sh '''
-                  docker stop webapp || true
-                  docker rm webapp || true
+                  docker stop aditya || true
+                  docker rm aditya || true
 
-                  docker run -d --name webapp -p 8081:8080 organic
+                  docker run -d --name aditya -p 8081:8080 organic
                 '''
             }
         }
