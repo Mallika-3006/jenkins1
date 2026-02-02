@@ -1,19 +1,16 @@
 pipeline {
     agent any
 
-    environment {
-        IMAGE_NAME = "prasad67/maven-web-app"
-    }
-
     stages {
 
         stage('Checkout Code') {
             steps {
-                checkout scm
+                git branch: 'main',
+                    url: 'https://github.com/jenkins1/project.git'
             }
         }
 
-        stage('Build WAR') {
+        stage('Build with Maven') {
             steps {
                 sh 'mvn clean package'
             }
@@ -22,31 +19,21 @@ pipeline {
         stage('Build Docker Image') {
             steps {
                 sh '''
-                  docker build -t $IMAGE_NAME:${BUILD_NUMBER} .
+                  docker build -t organic .
                 '''
             }
         }
 
-        stage('Login to Docker Hub') {
-            steps {
-                withCredentials([usernamePassword(
-                    credentialsId: 'dockerhub-creds',
-                    usernameVariable: 'DOCKER_USER',
-                    passwordVariable: 'DOCKER_PASS'
-                )]) {
-                    sh '''
-                      echo "$DOCKER_PASS" | docker login -u "$DOCKER_USER" --password-stdin
-                    '''
-                }
-            }
-        }
-
-        stage('Push Image to Docker Hub') {
+        stage('Deploy Docker Container') {
             steps {
                 sh '''
-                  docker push $IMAGE_NAME:${BUILD_NUMBER}
+                  docker stop webapp || true
+                  docker rm webapp || true
+
+                  docker run -d --name webapp -p 8081:8080 organic
                 '''
             }
         }
     }
 }
+
